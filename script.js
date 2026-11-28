@@ -200,20 +200,44 @@ if($('#cmpBox')){
 /* ---------------- LIGHTBOX (art page only) ---------------- */
 if($('#galGrid')){
   const cards=$$('#galGrid .gcard');
-  const items=cards.map(c=>({seed:c.dataset.seed,title:c.dataset.title,meta:c.dataset.meta}));
+  const items=cards.map(c=>{
+    const im=c.querySelector('img');
+    return {
+      seed:c.dataset.seed,
+      title:c.dataset.title,
+      meta:c.dataset.meta,
+      src:im ? (im.dataset.full || im.currentSrc || im.src) : ''
+    };
+  });
+
   const lb=$('#lb'), img=$('#lbImg'); let idx=0,lastFocus=null;
-  function show(i){ idx=(i+items.length)%items.length; const it=items[idx];
-    img.src='https://picsum.photos/seed/'+it.seed+'/860/580'; img.alt=it.title;
-    $('#lbCap').textContent=it.title; $('#lbMeta').textContent=it.meta.toUpperCase(); }
+
+  function show(i){
+    idx=(i+items.length)%items.length;
+    const it=items[idx];
+
+    img.src = it.src || ('https://picsum.photos/seed/' + it.seed + '/860/580');
+    img.alt = it.title;
+
+    $('#lbCap').textContent = it.title;
+    $('#lbMeta').textContent = (it.meta || '').toUpperCase();
+  }
+
   function open(i){ lastFocus=document.activeElement; show(i); lb.classList.add('show'); document.body.style.overflow='hidden'; $('#lbClose').focus(); }
   function close(){ lb.classList.remove('show'); document.body.style.overflow=''; if(lastFocus)lastFocus.focus(); }
+
   cards.forEach((c,i)=>c.addEventListener('click',()=>open(i)));
   $('#lbClose').addEventListener('click',close);
   $('#lbPrev').addEventListener('click',e=>{e.stopPropagation();show(idx-1);});
   $('#lbNext').addEventListener('click',e=>{e.stopPropagation();show(idx+1);});
   lb.addEventListener('click',e=>{if(e.target===lb)close();});
-  document.addEventListener('keydown',e=>{ if(!lb.classList.contains('show'))return;
-    if(e.key==='Escape')close(); if(e.key==='ArrowLeft')show(idx-1); if(e.key==='ArrowRight')show(idx+1); });
+
+  document.addEventListener('keydown',e=>{ 
+    if(!lb.classList.contains('show'))return;
+    if(e.key==='Escape')close(); 
+    if(e.key==='ArrowLeft')show(idx-1); 
+    if(e.key==='ArrowRight')show(idx+1); 
+  });
 }
 
 /* ---------------- shared date formatting (JP style) ---------------- */
